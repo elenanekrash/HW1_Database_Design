@@ -1,0 +1,112 @@
+Table festival {
+  festival_id int [pk, increment]
+  name varchar(150) [not null]
+  location varchar(150) [not null]
+  start_date date [not null]
+  end_date date [not null]
+  budget numeric(12,2)
+}
+
+Table stage {
+  stage_id int [pk, increment]
+  festival_id int [not null]
+  name varchar(100) [not null]
+  capacity int
+}
+
+Table artist {
+  artist_id int [pk, increment]
+  name varchar(150) [not null]
+  country varchar(100)
+  is_band boolean [not null, default: false]
+}
+
+Table genre {
+  genre_id int [pk, increment]
+  name varchar(100) [not null, unique]
+}
+
+Table artist_genre {
+  artist_id int [not null]
+  genre_id int [not null]
+
+  Indexes {
+    (artist_id, genre_id) [pk]
+  }
+}
+
+Table performance {
+  performance_id int [pk, increment]
+  artist_id int [not null]
+  stage_id int [not null]
+  performance_date date [not null]
+  start_time time [not null]
+  end_time time [not null]
+}
+
+Table ticket {
+  ticket_id int [pk, increment]
+  festival_id int [not null]
+  ticket_type varchar(50) [not null]
+  price numeric(8,2) [not null]
+  sale_date date [not null, default: `CURRENT_DATE`]
+  is_used boolean [not null, default: false]
+}
+
+Table sponsor {
+  sponsor_id int [pk, increment]
+  name varchar(150) [not null, unique]
+  contact_email varchar(150) [unique]
+}
+
+Table festival_sponsor {
+  festival_id int [not null]
+  sponsor_id int [not null]
+  contribution_amount numeric(12,2)
+
+  Indexes {
+    (festival_id, sponsor_id) [pk]
+  }
+}
+
+Table staff {
+  staff_id int [pk, increment]
+  festival_id int [not null]
+  name varchar(150) [not null]
+  role varchar(100) [not null]
+  salary numeric(10,2)
+  manager_id int
+}
+
+Table equipment {
+  equipment_id int [pk, increment]
+  name varchar(150) [not null]
+  type varchar(100) [not null]
+  quantity_available int [not null]
+}
+
+Table performance_equipment {
+  performance_id int [not null]
+  equipment_id int [not null]
+  quantity_used int [not null]
+
+  Indexes {
+    (performance_id, equipment_id) [pk]
+  }
+}
+
+Ref: stage.festival_id > festival.festival_id
+Ref: performance.artist_id > artist.artist_id
+Ref: performance.stage_id > stage.stage_id
+Ref: ticket.festival_id > festival.festival_id
+Ref: festival_sponsor.festival_id > festival.festival_id
+Ref: festival_sponsor.sponsor_id > sponsor.sponsor_id
+Ref: artist_genre.artist_id > artist.artist_id
+Ref: artist_genre.genre_id > genre.genre_id
+Ref: staff.festival_id > festival.festival_id
+Ref: staff.manager_id > staff.staff_id
+Ref: performance_equipment.performance_id > performance.performance_id
+Ref: performance_equipment.equipment_id > equipment.equipment_id
+
+
+Ref: "artist_genre"."artist_id" < "artist_genre"."genre_id"
